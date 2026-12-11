@@ -1,0 +1,197 @@
+
+=== HotelHub Acceptance Scenarios (Appendix A) ===
+[AUDIT] Booking #1 CREATED
+P1  | expected: 174.00                                     | actual: actual amount=174.00                                   | PASS
+[AUDIT] Booking #1 CREATED
+P2  | expected: 231.42                                     | actual: actual amount=231.42                                   | PASS
+[AUDIT] Booking #1 CREATED
+P3  | expected: 1702.56                                    | actual: actual amount=1702.56                                  | PASS
+[AUDIT] Pricing policy set to Ramadan Offer
+[AUDIT] Booking #1 CREATED
+P4  | expected: 266.22                                     | actual: actual amount=266.22                                   | PASS
+[AUDIT] Booking #1 CREATED
+[AUDIT] Pricing policy set to Ramadan Offer
+P5  | expected: 231.42 unchanged after policy switch       | actual: actual amount=231.42                                   | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+Y1  | expected: PayFast succeeds; CONFIRMED                | actual: status=CONFIRMED; provider=PayFast                     | PASS
+[AUDIT] Booking #1 CREATED
+[AUDIT] Payment provider set to GlobalPay
+Y2  | expected: GlobalPay declines; PENDING                | actual: status=PENDING; GlobalPay declined                     | PASS
+[AUDIT] Payment provider set to PayFast
+[PayFast] charged 378450 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+Y3  | expected: PayFast retry succeeds; CONFIRMED          | actual: status=CONFIRMED; provider=PayFast                     | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[PayFast] refunded 17400 cents
+[EMAIL] regular@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | refund 174.00
+R1  | expected: 174.00 refund (100%)                       | actual: actual amount=174.00                                   | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[PayFast] refunded 8700 cents
+[EMAIL] regular@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | refund 87.00
+R2  | expected: 87.00 refund (50%)                         | actual: actual amount=87.00                                    | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[EMAIL] regular@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | refund 0.00
+R3  | expected: 0.00 refund (0%)                           | actual: actual amount=0.00                                     | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 170256 cents USD
+[EMAIL] gold@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[PayFast] refunded 170256 cents
+[EMAIL] gold@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | refund 1702.56
+R4  | expected: 1702.56 GOLD refund (100%)                 | actual: actual amount=1702.56                                  | PASS
+[AUDIT] Booking #1 CREATED
+[EMAIL] regular@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | unpaid; no refund
+R5  | expected: PENDING cancelled; no refund               | actual: status=CANCELLED; refund=0.00                          | PASS
+[AUDIT] Booking #1 CREATED
+L1  | expected: overlapping booking rejected               | actual: rejected with RoomNotAvailableException                | PASS
+[AUDIT] Booking #1 CREATED
+[AUDIT] Booking #2 CREATED
+L2  | expected: same-day checkout/check-in date accepted   | actual: status=PENDING; same-day next booking accepted         | PASS
+L3  | expected: maintenance room rejected                  | actual: rejected with RoomNotAvailableException                | PASS
+[AUDIT] Booking #1 CREATED
+L4  | expected: PENDING check-in rejected                  | actual: rejected with InvalidStateTransitionException          | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 31320 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[SMS] 0599000000 | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[EMAIL] regular@example.com | CHECKED_IN
+[SMS] 0599000000 | CHECKED_IN
+[AUDIT] Booking #1 CHECKED_IN
+[EMAIL] regular@example.com | CHECKED_OUT
+[SMS] 0599000000 | CHECKED_OUT
+[HOUSEKEEPING] Cleaning task created for room 201
+[AUDIT] Booking #1 CHECKED_OUT | room marked DIRTY
+L5  | expected: full lifecycle, DIRTY room, task, notices and audit | actual: status=CHECKED_OUT; room=DIRTY; tasks=1; emails=3; SMS=3; audit=4 | PASS
+[AUDIT] Housekeeping completed for room 201 / booking #1
+L6  | expected: room AVAILABLE; housekeeping task completed | actual: room=AVAILABLE; completedTasks=1                       | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+L7  | expected: email sent; no SMS without phone           | actual: emails=1; SMS=0                                        | PASS
+L8  | expected: invalid email rejected                     | actual: rejected with InvalidEmailException                    | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 31320 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[EMAIL] regular@example.com | CHECKED_IN
+[AUDIT] Booking #1 CHECKED_IN
+[EMAIL] regular@example.com | CHECKED_OUT
+[HOUSEKEEPING] Cleaning task created for room 201
+[AUDIT] Booking #1 CHECKED_OUT | room marked DIRTY
+[AUDIT] COMMAND EXECUTED: Check-out booking #1
+[EMAIL] regular@example.com | CHECKED_IN
+[AUDIT] Booking #1 CHECKED_IN | checkout undone; housekeeping task removed
+[AUDIT] UNDO: Check-out booking #1
+U1  | expected: undo checkout restores CHECKED_IN/OCCUPIED; task removed | actual: status=CHECKED_IN; room=OCCUPIED; pendingTasks=0       | PASS
+[EMAIL] regular@example.com | CHECKED_OUT
+[HOUSEKEEPING] Cleaning task created for room 201
+[AUDIT] Booking #1 CHECKED_OUT | room marked DIRTY
+[AUDIT] REDO: Check-out booking #1
+U2  | expected: redo checkout restores CHECKED_OUT/DIRTY; task created | actual: status=CHECKED_OUT; room=DIRTY; pendingTasks=1         | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[PayFast] refunded 17400 cents
+[EMAIL] regular@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | refund 174.00
+[AUDIT] COMMAND EXECUTED: Cancel booking #1
+[AUDIT] UNDO REFUSED: Cancel booking #1 | Cancellation cannot be undone after a refund has been paid
+U3  | expected: undo refused after refund already paid     | actual: undo refused; refund=174.00; audit=1                   | PASS
+--- Additional rule checks (not Appendix A) ---
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[EMAIL] regular@example.com | NO_SHOW
+[AUDIT] Booking #1 NO_SHOW | no refund
+X1  | expected: NO_SHOW only on/after check-in; no refund  | actual: status=NO_SHOW; refund=0.00                            | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 31320 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+X2  | expected: dirty room cannot check-in                 | actual: rejected with RoomNotAvailableException                | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 23200 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+X3  | expected: monthly room-night overlap counted (2 nights in March) | actual: roomNights in March=2                                  | PASS
+[AUDIT] Booking #1 CREATED
+[AUDIT] Payment provider set to GlobalPay
+[GlobalPay] BOOKING-1: charged 174.00 USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via GlobalPay
+[AUDIT] Payment provider set to PayFast
+[GlobalPay] refunded 174.00 for GP-2165711132302
+[EMAIL] regular@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | refund 174.00
+X4  | expected: refund uses original GlobalPay adapter     | actual: originalProvider=GlobalPay; refund=174.00              | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+X5  | expected: no-show before check-in date rejected      | actual: rejected with InvalidStateTransitionException          | PASS
+[AUDIT] Booking #1 CREATED
+[AUDIT] COMMAND EXECUTED: Create booking
+[AUDIT] Booking #1 creation undone
+[AUDIT] UNDO: Create booking
+X6  | expected: pending booking creation command undo removes booking | actual: remainingBookings=0                                    | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 17400 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+X7  | expected: monthly report shows paid revenue and exports text | actual: revenue=174.00; exportContainsRevenue=true             | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 31320 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[EMAIL] regular@example.com | CHECKED_IN
+[AUDIT] Booking #1 CHECKED_IN
+[EMAIL] regular@example.com | CHECKED_OUT
+[HOUSEKEEPING] Cleaning task created for room 201
+[AUDIT] Booking #1 CHECKED_OUT | room marked DIRTY
+[AUDIT] COMMAND EXECUTED: Check-out booking #1
+[AUDIT] Housekeeping completed for room 201 / booking #1
+[AUDIT] UNDO REFUSED: Check-out booking #1 | Check-out cannot be undone after housekeeping has completed the room or the cleaning task is no longer pending
+X8  | expected: undo checkout is refused after housekeeping completed | actual: undoRefused=true; status=CHECKED_OUT; room=AVAILABLE   | PASS
+[AUDIT] Booking #1 CREATED
+[PayFast] charged 31320 cents USD
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | payment via PayFast
+[EMAIL] regular@example.com | CHECKED_IN
+[AUDIT] Booking #1 CHECKED_IN
+[AUDIT] COMMAND EXECUTED: Check-in booking #1
+[EMAIL] regular@example.com | CONFIRMED
+[AUDIT] Booking #1 CONFIRMED | check-in undone
+[AUDIT] UNDO: Check-in booking #1
+X9  | expected: undo check-in returns booking to CONFIRMED and room AVAILABLE | actual: status=CONFIRMED; room=AVAILABLE                       | PASS
+[AUDIT] Booking #1 CREATED
+[EMAIL] regular@example.com | CANCELLED
+[AUDIT] Booking #1 CANCELLED | unpaid; no refund
+[AUDIT] COMMAND EXECUTED: Cancel booking #1
+[EMAIL] regular@example.com | PENDING
+[AUDIT] Booking #1 PENDING | unpaid cancellation undone
+[AUDIT] UNDO: Cancel booking #1
+X10 | expected: undo unpaid pending cancellation restores PENDING | actual: status=PENDING; refund=0.00                            | PASS
+
+Acceptance result: 34 PASS, 0 FAIL, total 34
